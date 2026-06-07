@@ -1,0 +1,29 @@
+package "mlp_tie" ""
+
+operation MLP_MAC {out AR acc_out, in AR acc_in, in AR a, in AR b} {} {
+    assign acc_out = acc_in +
+        ({{24{a[7]}}, a[7:0]} * {{24{b[7]}}, b[7:0]});
+}
+
+regfile VR_mlp 128 16 vr
+
+operation MLP_MAC16 {out VR_mlp vout,
+                     in  VR_mlp vin,
+                     in  VR_mlp va,
+                     in  VR_mlp vb} {} {
+    assign vout = {
+        vin[127:96] + ({{24{va[31]}}, va[31:24]} * {{24{vb[31]}}, vb[31:24]}),
+        vin[95:64]  + ({{24{va[23]}}, va[23:16]} * {{24{vb[23]}}, vb[23:16]}),
+        vin[63:32]  + ({{24{va[15]}}, va[15:8]}  * {{24{vb[15]}}, vb[15:8]}),
+        vin[31:0]   + ({{24{va[7]}},  va[7:0]}   * {{24{vb[7]}},  vb[7:0]})
+    };
+}
+
+operation MLP_RELU_QUANT {out AR result, in AR x} {} {
+    wire [31:0] shifted   = {{7{x[31]}}, x[31:7]};
+    wire [31:0] relu_out  = x[31] ? 32'b0 : shifted;
+    wire [31:0] saturated = (relu_out > 32'd127) ? 32'd127 : relu_out;
+    assign result = {24'b0, saturated[7:0]};
+}
+
+endpackage "mlp_tie"

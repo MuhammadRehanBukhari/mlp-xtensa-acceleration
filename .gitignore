@@ -1,0 +1,17 @@
+.metadata/
+.settings/
+.cproject
+.project
+.xxproject
+Makefile
+*.bts
+*.index
+*.tree
+bin/
+Debug/
+Release/
+*.o
+*.a
+*.elf
+*.map
+*.d

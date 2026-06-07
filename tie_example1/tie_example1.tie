@@ -1,0 +1,8 @@
+operation ADD3 {inout AR res, in AR in0, in AR in1} {} {
+    assign res = res + in0 + in1;
+}
+
+operation ADD3_DIV2 {inout AR res, in AR in0, in AR in1} {} {
+    wire [31:0] tmp = res + in0 + in1;
+    assign res = tmp >> 1;
+}
